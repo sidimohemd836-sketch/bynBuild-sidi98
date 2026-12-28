@@ -29,6 +29,18 @@ jobs:
           flutter create --platforms=android --project-name life_sim_mr .
           rm -rf test
 
+      - name: Allow internet access for the 3D view
+        run: |
+          python3 - <<'EOF'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          perm = '<uses-permission android:name="android.permission.INTERNET" />'
+          if perm not in s:
+              s = s.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
+                            '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    ' + perm, 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          EOF
+
       - name: Install dependencies
         run: flutter pub get
 
